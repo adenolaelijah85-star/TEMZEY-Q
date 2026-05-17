@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizBlast — FCE(T) Akoka</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0A12;
+  --surface: #13131F;
+  --surface2: #1C1C2E;
+  --border: rgba(255,255,255,0.08);
+  --white: #FFFFFF;
+  --white-dim: rgba(255,255,255,0.6);
+  --white-faint: rgba(255,255,255,0.06);
+  --gst112-a: #FF6B00;
+  --gst112-b: #FFB800;
+  --edu101-a: #00C6FF;
+  --edu101-b: #7B2FFF;
+  --gst111-a: #00E676;
+  --gst111-b: #00BCD4;
+  --correct: #00E676;
+  --correct-bg: rgba(0,230,118,0.10);
+  --wrong: #FF3D57;
+  --wrong-bg: rgba(255,61,87,0.10);
+  --radius: 16px;
+  --radius-lg: 24px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 50% at 10% 20%,rgba(255,107,0,0.12) 0%,transparent 60%),radial-gradient(ellipse 50% 60% at 90% 80%,rgba(0,198,255,0.10) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 50% 50%,rgba(123,47,255,0.06) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.geo-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.geo-bg span{position:absolute;border-radius:8px;opacity:0.04;animation:geoFloat linear infinite;}
+.geo-bg span:nth-child(1){width:130px;height:130px;top:-30px;left:8%;background:var(--gst112-a);transform:rotate(30deg);animation-duration:18s;}
+.geo-bg span:nth-child(2){width:65px;height:65px;top:30%;right:5%;background:var(--edu101-a);border-radius:50%;animation-duration:24s;animation-delay:-6s;}
+.geo-bg span:nth-child(3){width:90px;height:90px;bottom:20%;left:3%;background:var(--gst111-a);transform:rotate(45deg);animation-duration:20s;animation-delay:-10s;}
+.geo-bg span:nth-child(4){width:55px;height:55px;top:60%;right:15%;background:var(--gst112-b);transform:rotate(20deg);animation-duration:22s;animation-delay:-4s;}
+.geo-bg span:nth-child(5){width:150px;height:150px;bottom:-40px;right:8%;background:var(--edu101-b);transform:rotate(55deg);animation-duration:26s;animation-delay:-12s;}
+@keyframes geoFloat{0%,100%{transform:translateY(0) rotate(30deg) scale(1);}50%{transform:translateY(-28px) rotate(50deg) scale(1.04);}}
+
+/* LANDING */
+#landing{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:64px 20px 80px;}
+.landing-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Barlow Semi Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--white-dim);border:1px solid var(--border);padding:6px 18px;border-radius:100px;margin-bottom:36px;background:var(--white-faint);backdrop-filter:blur(10px);animation:fadeDown .6s ease both;}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:var(--gst112-a);box-shadow:0 0 10px var(--gst112-a);animation:blink 2s ease infinite;}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.65);}}
+.landing-title{font-family:'Barlow Condensed',sans-serif;font-size:clamp(58px,10vw,112px);font-weight:900;text-align:center;line-height:.9;letter-spacing:-1px;text-transform:uppercase;margin-bottom:10px;animation:fadeDown .6s .1s ease both;}
+.title-line1{display:block;color:var(--white);}
+.title-line2{display:block;background:linear-gradient(90deg,var(--gst112-a),var(--gst112-b),var(--edu101-a),var(--gst111-a));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200%;animation:gradShift 4s linear infinite,fadeDown .6s .15s ease both;}
+@keyframes gradShift{0%{background-position:0%;}100%{background-position:200%;}}
+.landing-sub{font-size:16px;color:var(--white-dim);text-align:center;margin:22px 0 60px;font-weight:300;max-width:420px;line-height:1.75;animation:fadeDown .6s .2s ease both;}
+.course-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;width:100%;max-width:1000px;animation:fadeDown .6s .3s ease both;}
+.course-card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease;}
+.course-card:hover{transform:translateY(-10px) scale(1.01);box-shadow:0 40px 80px rgba(0,0,0,.5);}
+.card-bar{height:6px;width:100%;}
+.gst112 .card-bar{background:linear-gradient(90deg,var(--gst112-a),var(--gst112-b));}
+.edu101 .card-bar{background:linear-gradient(90deg,var(--edu101-a),var(--edu101-b));}
+.gst111 .card-bar{background:linear-gradient(90deg,var(--gst111-a),var(--gst111-b));}
+.card-geo{position:absolute;bottom:-24px;right:-24px;width:110px;height:110px;border-radius:20px;transform:rotate(28deg);opacity:.045;pointer-events:none;}
+.gst112 .card-geo{background:var(--gst112-b);}
+.edu101 .card-geo{background:var(--edu101-b);}
+.gst111 .card-geo{background:var(--gst111-b);}
+.card-inner{padding:32px;}
+.card-icon{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:20px;}
+.gst112 .card-icon{background:linear-gradient(135deg,var(--gst112-a),var(--gst112-b));box-shadow:0 8px 28px rgba(255,107,0,.4);}
+.edu101 .card-icon{background:linear-gradient(135deg,var(--edu101-a),var(--edu101-b));box-shadow:0 8px 28px rgba(123,47,255,.4);}
+.gst111 .card-icon{background:linear-gradient(135deg,var(--gst111-a),var(--gst111-b));box-shadow:0 8px 28px rgba(0,230,118,.35);}
+.card-code{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;}
+.gst112 .card-code{color:var(--gst112-a);}
+.edu101 .card-code{color:var(--edu101-a);}
+.gst111 .card-code{color:var(--gst111-a);}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;line-height:1.1;margin-bottom:12px;}
+.card-desc{font-size:13.5px;color:var(--white-dim);line-height:1.65;margin-bottom:28px;font-weight:300;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;}
+.card-pills{display:flex;gap:8px;}
+.pill{font-family:'Barlow Semi Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:.5px;padding:4px 11px;border-radius:100px;background:var(--white-faint);color:var(--white-dim);border:1px solid var(--border);}
+.card-cta{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:10px 22px;border-radius:10px;border:none;cursor:pointer;transition:all .2s;color:#000;display:flex;align-items:center;gap:6px;}
+.gst112 .card-cta{background:linear-gradient(90deg,var(--gst112-a),var(--gst112-b));box-shadow:0 4px 18px rgba(255,107,0,.45);}
+.edu101 .card-cta{background:linear-gradient(90deg,var(--edu101-a),var(--edu101-b));box-shadow:0 4px 18px rgba(0,198,255,.35);}
+.gst111 .card-cta{background:linear-gradient(90deg,var(--gst111-a),var(--gst111-b));box-shadow:0 4px 18px rgba(0,230,118,.35);}
+.card-cta:hover{transform:scale(1.07);filter:brightness(1.12);}
+
+/* QUIZ */
+#quiz-screen{display:none;position:relative;z-index:1;min-height:100vh;}
+.quiz-header{position:sticky;top:0;z-index:100;background:rgba(10,10,18,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;gap:20px;}
+.qh-left{display:flex;flex-direction:column;gap:2px;min-width:130px;}
+.qh-code{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
+.qh-name{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;}
+.qh-progress{flex:1;display:flex;flex-direction:column;gap:6px;}
+.qh-prog-row{display:flex;justify-content:space-between;font-family:'Barlow Semi Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--white-dim);}
+.prog-track{height:6px;background:var(--white-faint);border-radius:100px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:100px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+.prog-gst112{background:linear-gradient(90deg,var(--gst112-a),var(--gst112-b));}
+.prog-edu101{background:linear-gradient(90deg,var(--edu101-a),var(--edu101-b));}
+.prog-gst111{background:linear-gradient(90deg,var(--gst111-a),var(--gst111-b));}
+#back-btn{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--white-faint);color:var(--white-dim);cursor:pointer;transition:all .2s;white-space:nowrap;}
+#back-btn:hover{background:var(--surface2);color:var(--white);border-color:rgba(255,255,255,.25);}
+.quiz-body{max-width:800px;margin:0 auto;padding:48px 24px 100px;}
+.q-label{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.q-badge{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:4px 14px;border-radius:100px;color:#000;flex-shrink:0;}
+.badge-gst112{background:linear-gradient(90deg,var(--gst112-a),var(--gst112-b));}
+.badge-edu101{background:linear-gradient(90deg,var(--edu101-a),var(--edu101-b));}
+.badge-gst111{background:linear-gradient(90deg,var(--gst111-a),var(--gst111-b));}
+.q-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+.question-text{font-family:'Barlow Condensed',sans-serif;font-size:clamp(22px,4vw,32px);font-weight:700;text-transform:uppercase;letter-spacing:.3px;line-height:1.2;color:var(--white);margin-bottom:32px;animation:qSlide .35s ease both;}
+@keyframes qSlide{from{opacity:0;transform:translateX(-14px);}to{opacity:1;transform:translateX(0);}}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;}
+@media(max-width:580px){.options-grid{grid-template-columns:1fr;}}
+.option-btn{position:relative;display:flex;align-items:flex-start;gap:14px;padding:18px 20px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface);cursor:pointer;transition:all .2s;text-align:left;font-family:'Barlow',sans-serif;font-size:14.5px;font-weight:500;color:var(--white-dim);line-height:1.5;overflow:hidden;animation:optIn .35s ease both;}
+.option-btn:nth-child(1){animation-delay:.05s;}.option-btn:nth-child(2){animation-delay:.1s;}.option-btn:nth-child(3){animation-delay:.15s;}.option-btn:nth-child(4){animation-delay:.2s;}
+@keyframes optIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.option-btn:hover:not(:disabled){border-color:rgba(255,255,255,.28);color:var(--white);transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.35);}
+.option-btn:disabled{cursor:default;}
+.opt-letter{min-width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;letter-spacing:.5px;flex-shrink:0;background:var(--white-faint);color:var(--white-dim);border:1px solid var(--border);margin-top:1px;transition:all .2s;}
+.option-btn:hover:not(:disabled) .opt-letter{background:rgba(255,255,255,.15);color:var(--white);}
+.option-btn.correct{border-color:var(--correct);background:var(--correct-bg);color:var(--correct);}
+.option-btn.correct .opt-letter{background:var(--correct);color:#000;border-color:var(--correct);}
+.option-btn.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong);}
+.option-btn.wrong .opt-letter{background:var(--wrong);color:#fff;border-color:var(--wrong);}
+.option-btn.revealed{border-color:var(--correct);background:var(--correct-bg);color:var(--correct);opacity:.6;}
+.option-btn.revealed .opt-letter{background:var(--correct);color:#000;border-color:var(--correct);}
+.feedback-box{display:none;padding:16px 20px;border-radius:var(--radius);font-family:'Barlow Semi Condensed',sans-serif;font-size:15px;font-weight:500;line-height:1.5;margin-bottom:28px;animation:fbIn .3s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes fbIn{from{opacity:0;transform:scale(.95) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.feedback-box.show{display:flex;align-items:flex-start;gap:12px;}
+.fb-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+.feedback-box.correct-fb{background:var(--correct-bg);border:1.5px solid var(--correct);color:var(--correct);}
+.feedback-box.wrong-fb{background:var(--wrong-bg);border:1.5px solid var(--wrong);color:var(--wrong);}
+.nav-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.score-display{display:flex;align-items:center;gap:14px;}
+.score-block{display:flex;flex-direction:column;align-items:center;}
+.score-num{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;line-height:1;}
+.score-lbl{font-family:'Barlow Semi Condensed',sans-serif;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--white-dim);margin-top:2px;}
+.score-divider{width:1px;height:40px;background:var(--border);}
+#next-btn{display:none;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:14px 32px;border-radius:12px;border:none;cursor:pointer;transition:all .25s;color:#000;align-items:center;gap:8px;}
+#next-btn.show{display:inline-flex;animation:fbIn .3s ease both;}
+#next-btn:hover{transform:scale(1.05) translateY(-2px);filter:brightness(1.1);}
+.btn-gst112{background:linear-gradient(90deg,var(--gst112-a),var(--gst112-b));box-shadow:0 8px 28px rgba(255,107,0,.45);}
+.btn-edu101{background:linear-gradient(90deg,var(--edu101-a),var(--edu101-b));box-shadow:0 8px 28px rgba(0,198,255,.35);}
+.btn-gst111{background:linear-gradient(90deg,var(--gst111-a),var(--gst111-b));box-shadow:0 8px 28px rgba(0,230,118,.35);}
+
+/* RESULTS */
+#results-screen{display:none;position:relative;z-index:1;min-height:100vh;align-items:center;justify-content:center;padding:60px 20px;flex-direction:column;}
+.results-card{background:var(--surface);border:1px solid var(--border);border-radius:28px;max-width:580px;width:100%;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6);animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes popIn{from{opacity:0;transform:scale(.82) translateY(32px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.res-bar{height:8px;width:100%;}
+.res-body{padding:48px 48px 44px;text-align:center;}
+.res-emoji{font-size:58px;display:block;margin-bottom:20px;animation:popIn .5s .2s cubic-bezier(.34,1.56,.64,1) both;}
+.ring-wrap{display:flex;justify-content:center;margin-bottom:20px;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--white-faint);stroke-width:10;}
+.ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1);}
+.ring-gst112{stroke:url(#grd-gst112);}
+.ring-edu101{stroke:url(#grd-edu101);}
+.ring-gst111{stroke:url(#grd-gst111);}
+.res-pct{font-family:'Barlow Condensed',sans-serif;font-size:100px;font-weight:900;line-height:1;letter-spacing:-2px;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+.pct-gst112{background:linear-gradient(90deg,var(--gst112-a),var(--gst112-b));}
+.pct-edu101{background:linear-gradient(90deg,var(--edu101-a),var(--edu101-b));}
+.pct-gst111{background:linear-gradient(90deg,var(--gst111-a),var(--gst111-b));}
+.res-label{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--white-dim);margin-bottom:40px;}
+.res-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:36px;}
+.stat-box{background:var(--surface2);border-radius:12px;padding:20px 10px;border:1px solid var(--border);}
+.stat-n{font-family:'Barlow Condensed',sans-serif;font-size:42px;font-weight:900;display:block;line-height:1;color:var(--white);margin-bottom:4px;}
+.stat-correct .stat-n{color:var(--correct);}
+.stat-wrong .stat-n{color:var(--wrong);}
+.stat-l{font-family:'Barlow Semi Condensed',sans-serif;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--white-dim);}
+.res-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.res-btn{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:13px 28px;border-radius:10px;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.res-btn:hover{transform:scale(1.05);}
+.res-btn-sec{background:var(--white-faint);border:1.5px solid var(--border);color:var(--white-dim);}
+.res-btn-sec:hover{background:var(--surface2);color:var(--white);border-color:rgba(255,255,255,.25);}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:600px){
+  .quiz-header{padding:12px 16px;flex-wrap:wrap;}
+  .quiz-body{padding:32px 16px 80px;}
+  .res-body{padding:36px 24px 32px;}
+  .res-stats{grid-template-columns:1fr 1fr;}
+  .qh-left{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="geo-bg"><span></span><span></span><span></span><span></span><span></span></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="grd-gst112" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF6B00"/><stop offset="100%" stop-color="#FFB800"/>
+    </linearGradient>
+    <linearGradient id="grd-edu101" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00C6FF"/><stop offset="100%" stop-color="#7B2FFF"/>
+    </linearGradient>
+    <linearGradient id="grd-gst111" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00E676"/><stop offset="100%" stop-color="#00BCD4"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="landing-eyebrow"><span class="eyebrow-dot"></span>FCE(T) Akoka · 100 Level · 2025/2026</div>
+  <h1 class="landing-title">
+    <span class="title-line1">Course</span>
+    <span class="title-line2">QuizBlast</span>
+  </h1>
+  <p class="landing-sub">100 questions per course. Fire through them all and find out how sharp your knowledge really is.</p>
+  <div class="course-cards">
+    <div class="course-card gst112" onclick="startQuiz('gst112')">
+      <div class="card-bar"></div><div class="card-geo"></div>
+      <div class="card-inner">
+        <div class="card-icon">🌍</div>
+        <div class="card-code">GST 112</div>
+        <div class="card-title">Nigerian Peoples & Culture</div>
+        <div class="card-desc">Culture, ethnic groups of Southern & Northern Nigeria, constitutions, citizenship and civic responsibility.</div>
+        <div class="card-footer">
+          <div class="card-pills"><span class="pill">100 Qs</span><span class="pill">~25 min</span></div>
+          <button class="card-cta">Start ⚡</button>
+        </div>
+      </div>
+    </div>
+    <div class="course-card edu101" onclick="startQuiz('edu101')">
+      <div class="card-bar"></div><div class="card-geo"></div>
+      <div class="card-inner">
+        <div class="card-icon">📜</div>
+        <div class="card-code">EDU 101</div>
+        <div class="card-title">History of Education</div>
+        <div class="card-desc">Ancient civilisations, the Renaissance, Enlightenment, key philosophers, revolutions and modern education.</div>
+        <div class="card-footer">
+          <div class="card-pills"><span class="pill">100 Qs</span><span class="pill">~25 min</span></div>
+          <button class="card-cta">Start ⚡</button>
+        </div>
+      </div>
+    </div>
+    <div class="course-card gst111" onclick="startQuiz('gst111')">
+      <div class="card-bar"></div><div class="card-geo"></div>
+      <div class="card-inner">
+        <div class="card-icon">✍️</div>
+        <div class="card-code">GST 111</div>
+        <div class="card-title">Communication in English</div>
+        <div class="card-desc">Communication theory, phonetics, grammar, word classes, writing, reading strategies and critical thinking.</div>
+        <div class="card-footer">
+          <div class="card-pills"><span class="pill">100 Qs</span><span class="pill">~25 min</span></div>
+          <button class="card-cta">Start ⚡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen">
+  <div class="quiz-header">
+    <div class="qh-left">
+      <div class="qh-code" id="qh-code"></div>
+      <div class="qh-name" id="qh-name"></div>
+    </div>
+    <div class="qh-progress">
+      <div class="qh-prog-row">
+        <span id="prog-text">Q 1 / 100</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <button id="back-btn" onclick="goHome()">← Home</button>
+  </div>
+  <div class="quiz-body">
+    <div class="q-label">
+      <div class="q-badge" id="q-badge"></div>
+      <div class="q-line"></div>
+    </div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="feedback-box" id="feedback-box">
+      <span class="fb-icon" id="fb-icon"></span>
+      <span id="fb-text"></span>
+    </div>
+    <div class="nav-row">
+      <div class="score-display">
+        <div class="score-block">
+          <div class="score-num" id="live-score">0</div>
+          <div class="score-lbl">Correct</div>
+        </div>
+        <div class="score-divider"></div>
+        <div class="score-block">
+          <div class="score-num" id="live-total" style="color:var(--white-dim)">0</div>
+          <div class="score-lbl">Answered</div>
+        </div>
+      </div>
+      <button id="next-btn" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results-screen">
+  <div class="results-card">
+    <div class="res-bar" id="res-bar"></div>
+    <div class="res-body">
+      <span class="res-emoji" id="res-emoji"></span>
+      <div class="ring-wrap">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle class="ring-bg" cx="65" cy="65" r="54"/>
+          <circle class="ring-fill" id="ring-fill" cx="65" cy="65" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+        </svg>
+      </div>
+      <div class="res-pct" id="res-pct"></div>
+      <div class="res-label" id="res-label"></div>
+      <div class="res-stats">
+        <div class="stat-box stat-correct"><span class="stat-n" id="stat-correct"></span><span class="stat-l">Correct</span></div>
+        <div class="stat-box stat-wrong"><span class="stat-n" id="stat-wrong"></span><span class="stat-l">Wrong</span></div>
+        <div class="stat-box"><span class="stat-n" id="stat-total"></span><span class="stat-l">Total</span></div>
+      </div>
+      <div class="res-actions">
+        <button class="res-btn" id="retry-btn" onclick="retryQuiz()">⚡ Retry</button>
+        <button class="res-btn res-btn-sec" onclick="goHome()">← Courses</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COURSES = {
+  gst112:{code:'GST 112',title:'Nigerian Peoples & Culture',questions:[
+    {q:"Who provided one of the most widely cited definitions of culture in 1871?",o:["Karl Marx","Edward B. Tylor","Max Weber","Émile Durkheim"],a:1},
+    {q:"Which of these best describes 'non-material culture'?",o:["Buildings and tools","Values, beliefs, and philosophy","Agricultural produce","Roads and infrastructure"],a:1},
+    {q:"Culture is said to be 'dynamic'. What does this mean?",o:["It is fixed and unchanging","It is only passed through genes","It is receptive to change and influences","It belongs only to one generation"],a:2},
+    {q:"Which Nigerian document defines culture as 'the totality of the way of life evolved by a people'?",o:["1999 Constitution","Nigerian Cultural Policy","Universal Declaration of Human Rights","UNESCO Charter"],a:1},
+    {q:"Ethnocentrism is best described as:",o:["Respect for all cultures equally","The belief that one's own culture is superior","Cultural exchange between groups","The study of ethnic origins"],a:1},
+    {q:"A POSITIVE impact of ethnocentrism is:",o:["Stereotyping of other groups","Inspiring patriotism and confidence","Pejorative labeling of others","Creating ethnic divisions"],a:1},
+    {q:"Cultural integration aims to:",o:["Separate ethnic groups","Promote foreign cultures","Bring diverse groups together under a common framework","Eliminate minority languages"],a:2},
+    {q:"Which is NOT a feature of culture?",o:["Culture is learned","Culture is shared","Culture is genetically transmitted","Culture is dynamic"],a:2},
+    {q:"Which feature of culture means it is found in every human society?",o:["Dynamic","Symbolic","Universal","Transmitted"],a:2},
+    {q:"'Material culture' refers to:",o:["Spiritual and philosophical values","Things produced through human ingenuity","Oral traditions and stories","Marriage customs"],a:1},
+    {q:"Which sub-concept involves the spread of cultural elements from one group to another?",o:["Ethnocentrism","Cultural integration","Cultural diffusion","Cultural diversity"],a:2},
+    {q:"How is culture primarily transmitted from one generation to the next?",o:["Through DNA","Through socialization","Through legislation","Through international trade"],a:1},
+    {q:"Which function of culture helps societies continue over time?",o:["Identity formation","Social control","Continuity of society","Communication"],a:2},
+    {q:"'Culture is symbolic' means:",o:["Culture is written in symbols only","Culture uses symbols like language and art to convey meaning","Culture is secret","Only educated people understand culture"],a:1},
+    {q:"Which of these is NOT listed as a feature of culture?",o:["Learned","Shared","Competitive","Transmitted"],a:2},
+    {q:"'Cultural diversity' refers to:",o:["The dominance of one culture","The existence of many different cultures within or across societies","The elimination of minority cultures","Forced cultural change"],a:1},
+    {q:"Which term means judging other cultures by the standards of one's own?",o:["Cultural diffusion","Socialization","Ethnocentrism","Cultural relativism"],a:2},
+    {q:"Which river is said to separate the Igbo from other southern Nigerian groups?",o:["River Benue","River Nile","River Niger","River Sokoto"],a:2},
+    {q:"Nigeria's estimated population as of 2026?",o:["150 million","200 million","240 million","300 million"],a:2},
+    {q:"The Nok culture flourished between approximately:",o:["3000–2000 B.C.","500 B.C.–A.D. 200","A.D. 400–700","A.D. 1000–1400"],a:1},
+    {q:"Which ancient artifact is associated with the Nok culture?",o:["Bronze sculptures","Terracotta figurines","Iron weapons","Papyrus scrolls"],a:1},
+    {q:"The Yoruba trace their origin to:",o:["Mecca and Ile-Ife","Cairo and Kano","Ile-Ife and Benin","Daura and Zaria"],a:0},
+    {q:"Who is regarded as the ancestral father of the Yoruba people?",o:["Oranmiyan","Abiodun","Oduduwa","Lamurudu"],a:2},
+    {q:"Which Yoruba ruler established the ancient Oyo Kingdom?",o:["Oduduwa","Oranmiyan","Ooni","Alaafin Abiodun"],a:1},
+    {q:"The Oyo Kingdom reached its political peak under which Alaafin?",o:["Abiodun (1774–1781)","Oranmiyan","Shango","Ajaka"],a:0},
+    {q:"The original meaning of the term 'Yoruba'?",o:["A Hausa name for the Oyo people","A Yoruba word meaning 'blessed'","An Igbo term for farmers","A Benin name for warriors"],a:0},
+    {q:"Who is the spiritual ruler of all Yoruba people?",o:["Alaafin of Oyo","Ooni of Ife","Awujale of Ijebu","Oba of Lagos"],a:1},
+    {q:"The Benin Kingdom is most famous internationally for its:",o:["Agriculture","Bronze sculptures","Slave trade","Textile production"],a:1},
+    {q:"Who is traditionally believed to have founded Lagos (formerly Eko)?",o:["The Yoruba","The Igbo","The Benin people","The British"],a:2},
+    {q:"The Igbo political system is described as 'acephalous'. This means:",o:["Highly centralized","Controlled by kings","Decentralized or stateless","Based on military rule"],a:2},
+    {q:"Which oracle gave the Aro of Arochukwu significant power?",o:["The Oracle of Delphi","Ibini Ukpabi (Long Juju)","Osun Oracle","Shango Oracle"],a:1},
+    {q:"Archaeological evidence suggests human settlement in Igboland as early as:",o:["500 B.C.","1000 B.C.","3000 B.C.","5000 B.C."],a:3},
+    {q:"Which geographical feature facilitated trade between Northern and Southern Nigeria?",o:["The Sahara Desert","Lake Chad","River Niger and River Benue","The Atlantic coastline"],a:2},
+    {q:"The Edo (Benin) Kingdom was ruled by:",o:["The Sultan","The Oba","The Sarki","The Ooni"],a:1},
+    {q:"Joseph Greenberg classified Nigerian languages under which language family?",o:["Afro-Asiatic","Niger-Congo","Nilo-Saharan","Khoisan"],a:1},
+    {q:"The first historical Oba of Benin is believed to have been:",o:["Oduduwa","Oranmiyan","Oba Ewuare","Oba Akenzua"],a:1},
+    {q:"Nigeria shares its eastern border with:",o:["Republic of Niger","Republic of Benin","Cameroon","Chad"],a:2},
+    {q:"Which Yoruba festival is associated with the god of fertility?",o:["Sango Festival","Ogun Festival","Osun Festival","Agemo Festival"],a:2},
+    {q:"Yoruba men traditionally greet elders by:",o:["Kneeling","Prostrating","Bowing","Clapping"],a:1},
+    {q:"Before 1900, Nigerian ethnic groups existed as:",o:["A united federation","Part of the British Empire","Independent and sovereign societies","Colonies of France"],a:2},
+    {q:"The Sokoto Caliphate was established following a jihad led by:",o:["Usman dan Fodio","Bayajidda","Uthman Ibn Affan","Sardauna"],a:0},
+    {q:"According to the Bayajidda legend, who did Bayajidda kill upon arriving in Daura?",o:["An enemy king","A serpent blocking the well","A Fulani warrior","A British soldier"],a:1},
+    {q:"The 'Hausa Bakwai' refers to:",o:["The seven illegitimate Hausa states","The seven legitimate Hausa states","Seven Fulani clans","Seven Kanuri villages"],a:1},
+    {q:"Which of the following is NOT one of the Hausa Bakwai?",o:["Kano","Katsina","Kebbi","Gobir"],a:2},
+    {q:"The Hausa king is known as:",o:["Oba","Sarki","Emir","Mai"],a:1},
+    {q:"The Fulani code of conduct is called:",o:["Sharo","Pulaaku","Jihad","Fulfulde"],a:1},
+    {q:"'Sharo' is a Fulani practice that involves:",o:["Communal farming","Public flogging to test bravery","A wedding ritual","Islamic scholarship"],a:1},
+    {q:"Which type of Fulani are Islamic scholars who played key roles in jihad movements?",o:["Nomadic Fulani","Semi-settled Fulani","Clerical Fulani (Torodbe)","Town Fulani"],a:2},
+    {q:"The Kanuri resisted the Fulani jihad mainly because:",o:["They were Christians","Islam was already established before the jihad","They had a stronger army","They were allies of the British"],a:1},
+    {q:"The Argungu Fishing Festival celebrates:",o:["Islamic scholarship","Horse riding and royal heritage","Traditional fishing","Agricultural harvest"],a:2},
+    {q:"The lingua franca of Northern Nigeria?",o:["Fulfulde","Kanuri","Arabic","Hausa"],a:3},
+    {q:"Islam was introduced into Hausaland as far back as the:",o:["7th century","11th century","14th century","19th century"],a:2},
+    {q:"The Hausa political position of 'Waziri' refers to:",o:["Army commander","Chief adviser","Head of agriculture","Tax collector"],a:1},
+    {q:"The Fulani people originated from which region?",o:["Sudan and Egypt","Senegambia","The Sahara Desert","East Africa"],a:1},
+    {q:"Common foods in Kanuri culture include:",o:["Amala and Eba","Millet, guinea corn, and fura da nono","Pounded yam and egusi","Rice and suya"],a:1},
+    {q:"The 1914 amalgamation joined which two protectorates?",o:["Northern and Western Nigeria","Eastern and Western Nigeria","Northern and Southern Nigeria","Lagos and Ibadan"],a:2},
+    {q:"Constitutional arrangements that strengthened regionalism in Nigeria occurred in:",o:["1930, 1940, 1960","1947, 1951, 1954","1960, 1963, 1979","1946, 1960, 1970"],a:1},
+    {q:"Which philosopher emphasized the constitution's importance in the 4th century B.C.?",o:["Plato","Socrates","Aristotle","Cicero"],a:2},
+    {q:"A written constitution is embodied in:",o:["Conventions only","A single document","Military decrees","Judicial decisions only"],a:1},
+    {q:"Classic example of an unwritten constitution?",o:["USA","Nigeria","Canada","Great Britain"],a:3},
+    {q:"The Magna Carta of 1215 is part of which country's constitutional heritage?",o:["France","USA","Great Britain","Germany"],a:2},
+    {q:"A rigid constitution requires:",o:["Easy amendment","Special procedures for amendment","No entrenched clauses","Military approval"],a:1},
+    {q:"An advantage of a written constitution is that it:",o:["Allows excessive flexibility","Checks the emergence of a dictator","Allows unlimited amendments","Is difficult to study"],a:1},
+    {q:"The Habeas Corpus Act of 1679 protects which right?",o:["Right to vote","Right to property","Right to legal defense during trial","Right to free education"],a:2},
+    {q:"Constitutionalism is best described as:",o:["The existence of a constitution","The principle that government must operate according to the law","Military governance","International law enforcement"],a:1},
+    {q:"Which type of constitution gives more power to component states including the right to secede?",o:["Federal","Unitary","Confederal","Parliamentary"],a:2},
+    {q:"Conventions as a source of constitution are accepted practices that:",o:["Have full force of law","Are not enforced by legal sanctions","Are written in government documents","Are decided by courts"],a:1},
+    {q:"The Articles of Confederation (1781–1789) led to:",o:["A stronger unitary constitution","A stronger federal constitution in 1787","Independence from Britain","The Civil War"],a:1},
+    {q:"What is 'jus soli'?",o:["Citizenship by descent","Citizenship by place of birth","Citizenship by marriage","Citizenship by registration"],a:1},
+    {q:"Naturalization under the 1999 Nigerian Constitution requires how many years of continuous residence?",o:["5 years","10 years","15 years","20 years"],a:2},
+    {q:"'Denaturalization' refers to:",o:["Voluntary renunciation of citizenship","The state withdrawing citizenship due to harmful actions","Acquiring citizenship by birth","Citizenship by colonization"],a:1},
+    {q:"Nelson Mandela received honorary Nigerian citizenship during which decade?",o:["1970s","1980s","1990s","2000s"],a:2},
+    {q:"Under the 1999 Constitution, a Nigerian citizen by birth CANNOT be:",o:["Elected to office","Deprived of citizenship","Granted dual citizenship","Given honorary citizenship"],a:1},
+    {q:"Which right allows citizens to vote and be voted for?",o:["Civil right","Economic right","Political right","Social right"],a:2},
+    {q:"Habeas Corpus ensures that:",o:["Citizens pay taxes","No person is detained unlawfully without charge","All citizens get free education","The military obeys the constitution"],a:1},
+    {q:"'Derivative naturalization' occurs through:",o:["Application to the President","Military service","Marriage","Birth in a foreign country"],a:2},
+    {q:"The voting age in Nigeria is:",o:["16 years","18 years","21 years","25 years"],a:1},
+    {q:"Primary basis for fundamental human rights internationally?",o:["1999 Nigerian Constitution","African Union Charter","UN Universal Declaration of Human Rights (1948)","Geneva Convention"],a:2},
+    {q:"Which of the following is a duty of citizens?",o:["Receiving free healthcare","Owning property","Paying taxes","Voting in every election"],a:2},
+    {q:"'Collective naturalization' describes:",o:["A single person applying for citizenship","Citizenship acquired en masse during political transitions","Children inheriting citizenship","Foreign women marrying Nigerians"],a:1},
+    {q:"Which political party emerged along Northern ethnic lines in the independence era?",o:["NCNC","Action Group","Northern People's Congress (NPC)","People's Democratic Party"],a:2},
+    {q:"Nomadic Fulani are also known as:",o:["Torodbe","Town Fulani","Bororo/Mbororo","Settled Fulani"],a:2},
+    {q:"Hausa were historically known for trading which goods along trans-Saharan routes?",o:["Fishing","Salt, textiles, and leather goods","Gold mining","Timber production"],a:1},
+    {q:"Northern Nigeria is culturally described as part of which cultural area?",o:["Atlantic cultural area","Islamic cultural area","Savanna cultural area","Desert cultural area"],a:1},
+    {q:"A federal constitution involves:",o:["All power at the centre","Sharing power between central and regional governments","No written document","Power resting with individuals"],a:1},
+    {q:"Which function of a constitution protects citizens' fundamental rights?",o:["Defines powers of government","Defines organs of government","Protects and guarantees the rights of citizens","Ensures economic growth"],a:2},
+    {q:"The Durbar Festival in Northern Nigeria showcases:",o:["Fishing traditions","Horsemanship and royal heritage","Islamic scholarship","Farming rituals"],a:1},
+    {q:"Which source of constitution involves established usages or rules accepted without legal sanctions?",o:["Judicial decisions","Legislative decisions","Conventions","Customs and traditions"],a:2},
+    {q:"What type of constitution concentrates governmental powers in a central authority?",o:["Federal","Confederal","Unitary","Parliamentary"],a:2},
+    {q:"According to Tylor, culture includes which of the following?",o:["Belief, art, law, and morals","Only written knowledge","Only material goods","Only religious practices"],a:0},
+    {q:"Which Nigerian ethnic group traditionally operated a decentralized political system?",o:["Yoruba","Kanuri","Igbo","Hausa"],a:2},
+    {q:"The Efik/Ibibio languages belong to which sub-group?",o:["Kwa sub-group","Benue-Congo group","Chadic group","Bantu group"],a:1},
+    {q:"Culture is NOT genetically transmitted. This means it is:",o:["Natural and inborn","Socially acquired","Divinely given","Biologically inherited"],a:1},
+    {q:"The function of culture that shapes political and economic life is called:",o:["Identity formation","Social integration","Economic and political organization","Communication"],a:2},
+    {q:"Which factor contributed to the development of Hausa city-states?",o:["Access to the sea","Fertile land, iron ore, religious significance, and trade","British colonial support","Alliance with the Fulani"],a:1},
+    {q:"The Nok culture was named after a village on which plateau?",o:["Udi Plateau","Obudu Plateau","Jos Plateau","Mandara Plateau"],a:2},
+    {q:"Which royal institution in the Hausa system was responsible for military command?",o:["Waziri","Galadima","Madawaki","Sarkin Noma"],a:2},
+  ]},
+
+  edu101:{code:'EDU 101',title:'History of Education',questions:[
+    {q:"Which civilisation focused primarily on military training to produce soldiers?",o:["Athens","Egypt","Sparta","Rome"],a:2},
+    {q:"What river made agriculture and navigation central to Egyptian civilisation?",o:["Tigris","Euphrates","Amazon","The Nile"],a:3},
+    {q:"Egyptian education at the earliest levels was primarily:",o:["Open to all citizens","Religion and governance-related","Focused on arts and drama","Available to women and men equally"],a:1},
+    {q:"At what age were Egyptian boys trained to become administrators?",o:["Age 3","Age 5","Age 7","Age 10"],a:2},
+    {q:"What was the early Egyptian medium of writing?",o:["Cuneiform","Latin alphabet","Hieroglyphics","Papyrus letters"],a:2},
+    {q:"Which ancient civilisation brought about religion as a central organising force?",o:["Egyptian","Greek (Sparta)","Greek (Athens)","Roman"],a:3},
+    {q:"Athenian education aimed to produce citizens capable of:",o:["Military conquest","Farming and trade","Participating in democracy","Religious leadership"],a:2},
+    {q:"Access to Athenian education was restricted to:",o:["Only boys","Only girls","Royals and rich families","All free citizens"],a:2},
+    {q:"What was the most advanced level of schooling in Athens?",o:["Elementary school","Grammar school","Rhetoric school","Military academy"],a:2},
+    {q:"Roman education was heavily influenced by:",o:["Egyptian civilisation","Greek civilisation","Persian civilisation","Mesopotamian civilisation"],a:1},
+    {q:"What does 'civilisation' mean according to the lecture notes?",o:["A means of development where people live in peace within a community","A system of military dominance","The building of large cities","The discovery of new lands"],a:0},
+    {q:"What was the first trigger for people settling in one place?",o:["The desire for trade","The presence of natural resources, especially water","Military conquest","Religious gatherings"],a:1},
+    {q:"Which statement correctly describes ancient education generally?",o:["It focused purely on reading and writing","It was about what the community needed","It was freely available to all","It was controlled by international bodies"],a:1},
+    {q:"Grammar school in the Athenian system was for:",o:["Both boys and girls","Only boys, to learn speaking in Latin","Girls learning arts","Religious instruction"],a:1},
+    {q:"The curriculum of Spartan education focused on:",o:["Philosophy and literature","Arithmetic and science","Physical strength, discipline, courage, and loyalty","Trade and commerce"],a:2},
+    {q:"The Renaissance occurred during which centuries?",o:["10th–12th century","12th–13th century","14th–15th century","16th–17th century"],a:2},
+    {q:"'Renaissance' literally means:",o:["Rebirth of religion","Renewal of learning","Industrial progress","Military reform"],a:1},
+    {q:"'Classical knowledge' recovered during the Renaissance came from which periods?",o:["Modern science","Knowledge from Greek and Roman periods","Egyptian mathematics","Islamic philosophy"],a:1},
+    {q:"Which invention in 1440 dramatically accelerated the spread of knowledge?",o:["The compass","Steam engine","Printing press","Telescope"],a:2},
+    {q:"Which class of people gained access to knowledge for the first time during the Renaissance?",o:["The clergy","Women","The middle class","Slaves"],a:2},
+    {q:"What economic system declined during the Renaissance, allowing broader property ownership?",o:["Capitalism","Mercantilism","Feudalism and serfdom","Communism"],a:2},
+    {q:"The Napoleonic Wars are mentioned as occurring during the same period as:",o:["The Enlightenment","The Renaissance","The Industrial Revolution","The French Revolution"],a:1},
+    {q:"Which was a cause of the Renaissance?",o:["Discovery of America","Growth of cities and commerce","World War I","The Cold War"],a:1},
+    {q:"Before the Renaissance, who primarily held knowledge and power?",o:["Merchants","The middle class","Elites and nobles only","Common farmers"],a:2},
+    {q:"'Refining the old ways of writing' refers to which Renaissance cause?",o:["Growth of cities","Rediscovery of classical texts","Invention of the printing press","Decline of serfdom"],a:1},
+    {q:"The Enlightenment is also known as:",o:["The Age of Revolution","The Age of Reason","The Age of Industry","The Age of Exploration"],a:1},
+    {q:"The Enlightenment period covered approximately:",o:["1400–1550","1550–1650","1650–1790","1800–1900"],a:2},
+    {q:"The Enlightenment grew out of which earlier movement?",o:["The Industrial Revolution","The Renaissance","The French Revolution","Roman civilisation"],a:1},
+    {q:"What major social change did the Enlightenment promote?",o:["Expansion of slavery","The divine right of kings","Freedom of humans from slavery","Military conscription"],a:2},
+    {q:"How did the Enlightenment challenge traditional authority in education?",o:["By making education military-only","By arguing education should be independent and rational for all","By restricting education to the church","By introducing vocational training only"],a:1},
+    {q:"Which philosopher is known for the 'Socratic method'?",o:["Aristotle","Plato","Socrates","Fibonacci"],a:2},
+    {q:"John Locke described the human mind at birth as:",o:["Full of innate knowledge","A 'tabula rasa' (blank slate)","Influenced by God","Genetically programmed"],a:1},
+    {q:"John Locke argued that knowledge comes from:",o:["Divine inspiration","Genetic inheritance","Experience","Pure reasoning alone"],a:2},
+    {q:"Aristotle emphasized which foundations of learning?",o:["Faith, prayer, and tradition","Logic, reason, and empirical observation","Art, music, and drama","Military training and discipline"],a:1},
+    {q:"Fibonacci introduced which numerical system to Europe?",o:["Roman numerals","Greek numerals","Hindu-Arabic numeral system","Binary system"],a:2},
+    {q:"Pythagoras is famous for which theorem?",o:["a² + b = c","a + b = c²","a² + b² = c²","a × b = c²"],a:2},
+    {q:"'Promotion of universal schooling' during the Enlightenment meant:",o:["School only for the rich","School for all ages, genders, and classes","School only for religious education","School for males from age 7"],a:1},
+    {q:"Which Enlightenment development led governments to take responsibility for education?",o:["Military expansion","Promotion of universal schooling made into law","Discovery of new territories","Economic recession"],a:1},
+    {q:"Aristotle was a student of:",o:["Socrates","Plato","Pythagoras","Fibonacci"],a:1},
+    {q:"Which institution sent missionaries to spread the gospel, thereby expanding education?",o:["Greek philosophy schools","Roman Catholicism","The Ottoman Empire","British Parliament"],a:1},
+    {q:"Which revolution created demand for a literate and skilled workforce?",o:["French Revolution","American Revolution","Industrial Revolution","Scientific Revolution"],a:2},
+    {q:"The French Revolution was driven by the people's desire for:",o:["Military expansion","Greater religious control","Political equality and educational access for all","Economic dominance"],a:2},
+    {q:"The American Revolution in 1783 was initially a conflict between Native Americans and:",o:["Spain","France","The British","The Dutch"],a:2},
+    {q:"What is a 'revolution' as defined in the lecture notes?",o:["A government takeover","A zeal or aspiration for change","A military invasion","An educational reform"],a:1},
+    {q:"Roman Catholicism's contribution to education expansion was through:",o:["Building universities","Missionaries spreading the gospel","Making education free","Translating ancient texts"],a:1},
+    {q:"Which revolution eventually led to a state that valued individual rights including education?",o:["Industrial Revolution","French Revolution","American Revolution","Russian Revolution"],a:2},
+    {q:"Revolutions spread from which region outward?",o:["Asia","Africa","America","Europe"],a:3},
+    {q:"'Emergence of child-centred teaching' as an Enlightenment cause means:",o:["Children were put to work in factories","Education began focusing on the needs and development of the child","Children were excluded from education","Military training started from childhood"],a:1},
+    {q:"What fundamental change did the Industrial Revolution bring to education?",o:["Education became religious in nature","Demand for literate, skilled workers expanded formal schooling","Education became voluntary","Schools were closed in favour of apprenticeships"],a:1},
+    {q:"Which civilisation's educational system was most directly adapted for Roman political and administrative needs?",o:["Egyptian","Persian","Greek","Mesopotamian"],a:2},
+    {q:"Egyptian writing progressed from hieroglyphics to what material?",o:["Clay tablets","Papyrus","Stone walls only","Paper"],a:1},
+    {q:"Which city-states represent Greek civilisation in the course notes?",o:["Athens and Corinth","Sparta and Troy","Sparta and Athens","Rome and Athens"],a:2},
+    {q:"The Renaissance also marks the end of what?",o:["The Greek city-states","The Roman Empire","Egyptian civilisation","Islamic scholarship"],a:1},
+    {q:"Scientific discovery is listed as a cause of which period?",o:["The Renaissance","The Enlightenment","The Industrial Revolution","The American Revolution"],a:1},
+    {q:"Which philosopher pioneered mathematical education and is known for a famous geometric theorem?",o:["Socrates","Aristotle","Pythagoras","John Locke"],a:2},
+    {q:"The 'Age of Reason' made changes in which three areas?",o:["Art, music, and literature","Educational philosophy, science, and individual freedom","Military, politics, and trade","Religion, law, and governance"],a:1},
+    {q:"In Roman education, the curriculum was shaped by which primary need?",o:["Artistic expression","Scientific discovery","Roman governance and law","Agricultural productivity"],a:2},
+    {q:"Key distinction between Spartan and Athenian education?",o:["Sparta educated girls; Athens did not","Sparta focused on military; Athens focused on intellectual and cultural development","Athens had mandatory schooling; Sparta did not","Sparta used writing; Athens used oral tradition"],a:1},
+    {q:"The printing press was invented in:",o:["1340","1440","1540","1640"],a:1},
+    {q:"The Napoleonic Wars occurred because the Barbarians refused to:",o:["Accept Christianity","Pay taxes","Join the Roman army","Trade with Rome"],a:1},
+    {q:"John Locke's dates were approximately:",o:["1500–1570","1580–1650","1632–1704","1700–1780"],a:2},
+    {q:"Missionaries expanded education primarily into:",o:["Northern Europe","America and Asia","New regions where they spread the gospel","Ancient Greece and Rome"],a:2},
+    {q:"Which aspect of Athenian education was available to both boys and girls?",o:["Rhetoric school","Grammar school","Military training","Elementary education (basic reading, writing, arithmetic)"],a:3},
+    {q:"Agreement among people leads to what according to the notes?",o:["Trade","War","Government","Religion"],a:2},
+    {q:"Government leads to the establishment of what?",o:["Schools","Rules","Armies","Markets"],a:1},
+    {q:"Which level of Athenian education covered philosophy and law?",o:["Elementary school","Grammar school","Rhetoric school","Military academy"],a:2},
+    {q:"Fibonacci's most famous mathematical contribution is:",o:["The quadratic formula","The Pythagorean theorem","The Fibonacci sequence","Calculus"],a:2},
+    {q:"The Enlightenment 'spread from Europe' reflects which educational principle?",o:["Nationalism","Universalism","Militarism","Elitism"],a:1},
+    {q:"Which philosopher's method of teaching involved questioning and dialogue?",o:["Aristotle","Pythagoras","John Locke","Socrates"],a:3},
+    {q:"French revolutionary ideology demanded education for:",o:["Only the bourgeoisie","The ruling class","All citizens regardless of class","Only military personnel"],a:2},
+    {q:"Socrates' primary contribution to education?",o:["Introducing the printing press","Teaching through dialogue (Socratic method)","Developing the Pythagorean theorem","Writing the first textbooks"],a:1},
+    {q:"The American Revolution ultimately led to a state that valued:",o:["Imperial expansion","Individual rights, including education","Military supremacy","Religious governance"],a:1},
+    {q:"Which civilisation had 'a great economy because of their agriculture'?",o:["Sparta","Rome","Athens","Egypt"],a:3},
+    {q:"Aristotle's emphasis on 'empirical observation' means:",o:["Learning only through books","Learning through direct experience and evidence","Relying on divine revelation","Accepting tradition without question"],a:1},
+    {q:"Education in ancient civilisations was primarily shaped by:",o:["International standards","What the community needed","Individual student preferences","Government legislation"],a:1},
+    {q:"John Locke's theory of 'tabula rasa' implies that:",o:["Some people are born smarter","All knowledge is innate","The environment and experience shape what a person learns","Education is unnecessary"],a:2},
+    {q:"Which Greek educational track focused on speaking in Latin?",o:["Elementary school","Grammar school","Rhetoric school","Military academy"],a:1},
+    {q:"Who was Fibonacci?",o:["An ancient Greek philosopher","An Italian mathematician (c. 1170–1250)","A French revolutionary","An English scientist"],a:1},
+    {q:"The lecture notes on History of Education were last dated:",o:["January 2026","March 2026","05 May 2026","June 2025"],a:2},
+    {q:"Which term describes returning to 'prior knowledge from the Greek and Roman periods' during the Renaissance?",o:["Reformation","Classical knowledge","Modernism","Empiricism"],a:1},
+    {q:"Which philosopher was a student of Plato?",o:["Socrates","Fibonacci","Aristotle","Pythagoras"],a:2},
+    {q:"Which revolution led to France overthrowing its ruling class?",o:["American Revolution","Industrial Revolution","French Revolution","Scientific Revolution"],a:2},
+    {q:"What economic class drove the Renaissance by gaining access to knowledge and property?",o:["Clergy","Nobility","Middle class","Slaves"],a:2},
+    {q:"Which period is described as a time of 'curiosity that grew out of the Renaissance'?",o:["The Renaissance","The Enlightenment","The Industrial Revolution","The Reformation"],a:1},
+    {q:"Fibonacci introduced which numbering system to advance European mathematics?",o:["Roman numerals","Binary system","Hindu-Arabic numeral system","Hexadecimal system"],a:2},
+    {q:"Which concept states children are born without innate ideas and learn through experience?",o:["Rationalism","Empiricism / Tabula Rasa","Nativism","Instinctivism"],a:1},
+    {q:"Which ancient civilisation developed a strong economy primarily through agricultural practices?",o:["Sparta","Rome","Athens","Egypt"],a:3},
+    {q:"Which philosopher is described as 'one of the founding figures of Western philosophy and education'?",o:["Aristotle","Fibonacci","Socrates","John Locke"],a:2},
+    {q:"The Industrial Revolution specifically expanded education because of demand for:",o:["Soldiers","Literate, skilled workers","Priests and missionaries","Farmers"],a:1},
+    {q:"Which level of Athenian education taught basic reading, writing, and arithmetic?",o:["Rhetoric school","Grammar school","Military school","Elementary education"],a:3},
+    {q:"According to the notes, civilisation came about because people settled where there was:",o:["Gold and silver","Fertile farmland","Water and natural resources","A strong leader"],a:2},
+    {q:"Fibonacci is described as living approximately during which years?",o:["500–600 A.D.","900–1000 A.D.","c. 1170–1250","1350–1420"],a:2},
+    {q:"What is the key difference between phonetics and phonology, applied analogously to the Renaissance vs Enlightenment?",o:["Renaissance dealt with sounds; Enlightenment with grammar","Renaissance renewed old knowledge; Enlightenment applied reason to expand it","Both were identical periods","Renaissance was about religion; Enlightenment about war"],a:1},
+    {q:"Which revolution is described as fighting for 'political equality and educational access for all'?",o:["American Revolution","Industrial Revolution","French Revolution","Russian Revolution"],a:2},
+    {q:"The course code for History of Education at FCE(T) Akoka is:",o:["GST 112","GST 111","EDU 101","EDU 201"],a:2},
+  ]},
+
+  gst111:{code:'GST 111',title:'Communication in English',questions:[
+    {q:"The word 'communication' derives from the Latin 'communis', meaning:",o:["Speak","Common or to share","Message","Signal"],a:1},
+    {q:"Communication is only complete when:",o:["The sender transmits the message","The channel is clear","The receiver correctly interprets the message as intended","Feedback is ignored"],a:2},
+    {q:"Which component converts ideas into symbols or words?",o:["Decoding","Feedback","Encoding","Channel"],a:2},
+    {q:"'Noise' in communication refers to:",o:["Literal loud sounds only","Any factor that distorts the message during transmission","The sender's tone of voice","The receiver's response"],a:1},
+    {q:"Which type of communication uses body language, facial expressions, and gestures?",o:["Verbal communication","Written communication","Visual communication","Non-verbal communication"],a:3},
+    {q:"'Kinesics' refers to:",o:["Use of personal space","Communication through touch","Eye contact","Body movements, gestures, and facial expressions"],a:3},
+    {q:"Research by Albert Mehrabian suggests non-verbal communication accounts for up to:",o:["50%","75%","93%","100%"],a:2},
+    {q:"'Chronemics' refers to:",o:["Use of touch","Use of time as a communicative signal","Use of personal space","Eye contact"],a:1},
+    {q:"Communication within oneself is called:",o:["Interpersonal communication","Group communication","Intrapersonal communication","Organisational communication"],a:2},
+    {q:"Which barrier involves ambiguous language, jargon, or translation errors?",o:["Physical barrier","Psychological barrier","Semantic barrier","Cultural barrier"],a:2},
+    {q:"Physiological barriers to communication include:",o:["Loud noise","Prejudice","Hearing impairment and speech defects","Different cultural values"],a:2},
+    {q:"'Feedback' in communication is:",o:["The channel used to send a message","The receiver's response to the sender's message","Background noise during conversation","The encoding process"],a:1},
+    {q:"'Paralanguage' refers to:",o:["Written language","Tone, pitch, volume, rate, and quality of voice","Body movements","Eye contact"],a:1},
+    {q:"Visual communication is especially effective for representing:",o:["Emotions and feelings","Data and complex information clearly","Personal opinions","Informal conversation"],a:1},
+    {q:"What type of communication occurs between two individuals one-on-one?",o:["Intrapersonal","Group","Interpersonal","Public/Mass"],a:2},
+    {q:"How many distinct phonemes does English have?",o:["26","36","44","52"],a:2},
+    {q:"English has approximately how many vowel sounds?",o:["5","12","20","26"],a:2},
+    {q:"What is the 'schwa' sound?",o:["The most stressed vowel","A diphthong","The most frequent vowel in English, found in unstressed syllables","A consonant sound"],a:2},
+    {q:"IPA stands for:",o:["International Phonics Assessment","International Pronunciation Academy","International Phonetic Alphabet","Integrated Phonology Arrangement"],a:2},
+    {q:"Diphthongs are vowel sounds where the tongue:",o:["Stays fixed in one position","Glides from one position to another within a single syllable","Touches the roof of the mouth","Blocks airflow completely"],a:1},
+    {q:"Consonants are classified by which three features?",o:["Length, pitch, and volume","Place of articulation, manner of articulation, and voicing","Stress, rhythm, and intonation","Spelling, pronunciation, and meaning"],a:1},
+    {q:"Which consonant sounds are classified as 'nasals'?",o:["/p/, /b/, /t/","/f/, /v/, /s/","/m/, /n/, /ŋ/","/l/, /r/, /w/"],a:2},
+    {q:"'Affricates' include which phonemes?",o:["/s/ and /z/","/tʃ/ and /dʒ/","/p/ and /b/","/θ/ and /ð/"],a:1},
+    {q:"Vowels are sounds produced with:",o:["The airflow obstructed","An open vocal tract — airflow is not obstructed","Vibration of the lips only","The tongue touching the palate"],a:1},
+    {q:"Phonology is the study of:",o:["Physical production of sounds","How sounds function within a language — rules governing sound combinations","Grammar rules","Writing systems"],a:1},
+    {q:"A 'phoneme' is defined as:",o:["A syllable in a word","The smallest unit of sound that can distinguish meaning","A type of sentence","A written letter"],a:1},
+    {q:"'Minimal pairs' are two words that differ by:",o:["One letter in spelling","Exactly one phoneme","Stress pattern only","Two or more sounds"],a:1},
+    {q:"'Assimilation' in connected speech refers to:",o:["A sound being dropped","A sound changing to become more like a neighbouring sound","An extra sound being inserted","Weak forms of function words"],a:1},
+    {q:"'Elision' in connected speech means:",o:["A sound is inserted between vowels","A sound changes to match a neighbour","A sound is dropped in fast speech","Two words are linked"],a:2},
+    {q:"In word stress, English nouns are typically stressed on which syllable?",o:["Last syllable","Second syllable","First syllable","No fixed rule"],a:2},
+    {q:"Falling intonation (↘) is typically used for:",o:["Yes/No questions","Uncertainty","Statements, wh-questions, and commands","Surprise"],a:2},
+    {q:"Rising intonation (↗) is typically used for:",o:["Commands","Wh-questions","Yes/No questions and uncertainty","Strong agreement"],a:2},
+    {q:"English follows which type of rhythm in connected speech?",o:["Syllable-timed rhythm","Stress-timed rhythm","Tone-timed rhythm","Free rhythm"],a:1},
+    {q:"What is 'intrusion' in connected speech?",o:["A sound is dropped","A sound changes","An extra sound is inserted between vowels","Two words merge"],a:2},
+    {q:"Traditional grammar recognises how many major word classes in English?",o:["6","7","8","10"],a:2},
+    {q:"A noun that names intangible concepts or feelings is called:",o:["Proper noun","Concrete noun","Abstract noun","Collective noun"],a:2},
+    {q:"Which word class expresses an action, occurrence, or state of being?",o:["Noun","Adjective","Conjunction","Verb"],a:3},
+    {q:"'FANBOYS' is a mnemonic for which type of conjunction?",o:["Subordinating conjunctions","Correlative conjunctions","Co-ordinating conjunctions","Relative conjunctions"],a:2},
+    {q:"A verb that connects a subject to a subject complement is called:",o:["Action verb","Linking verb","Auxiliary verb","Modal verb"],a:1},
+    {q:"Which word class modifies a verb, adjective, or another adverb?",o:["Adjective","Preposition","Adverb","Conjunction"],a:2},
+    {q:"A 'modal verb' expresses:",o:["Actions in the past","Possibility, necessity, or permission","Direct commands","Questions only"],a:1},
+    {q:"A 'transitive verb' requires:",o:["No object","An indirect object only","A direct object to complete meaning","An auxiliary verb"],a:2},
+    {q:"An 'interjection' is:",o:["A word that connects clauses","A word that modifies nouns","An expression of sudden emotion, grammatically independent","A word showing relationships"],a:2},
+    {q:"Which type of noun names a group of individuals as one unit?",o:["Abstract noun","Collective noun","Proper noun","Count noun"],a:1},
+    {q:"'Blending' as a word formation process refers to:",o:["Adding prefixes or suffixes","Merging parts of two words (e.g. brunch = breakfast + lunch)","Shortening a longer word","Repeating a word"],a:1},
+    {q:"'Clipping' is the word formation process of:",o:["Creating new words from names","Shortening a longer word while keeping the same meaning","Combining two free morphemes","Adopting words from other languages"],a:1},
+    {q:"'Back-formation' is illustrated by which example?",o:["Brunch from breakfast + lunch","Edit from editor","Google as a verb","Bye-bye"],a:1},
+    {q:"'Borrowing' as a word formation process means:",o:["Inventing entirely new words","Shortening existing words","Adopting words from other languages","Repeating syllables"],a:2},
+    {q:"A 'bound morpheme' is one that:",o:["Can stand alone as a word","Cannot stand alone; must attach to a free morpheme","Changes the form of a verb","Is always a suffix"],a:1},
+    {q:"Which is an example of 'compounding'?",o:["Unhappy","Blackboard","Brunch","Advert"],a:1},
+    {q:"'Derivational morpheme' changes:",o:["Only the tense of a word","The meaning or word class of a word","-s or -ed endings","Syllable stress only"],a:1},
+    {q:"'Inflectional morpheme' provides which type of information?",o:["New word meanings","Grammatical information like tense, number","New word classes","Sound changes"],a:1},
+    {q:"'Eponyms' are words derived from:",o:["Other languages","Names of people or places","Merging two words","Removing an affix"],a:1},
+    {q:"'Coinage/Neologism' means:",o:["Borrowing from French","Clipping a word","Inventing entirely new words for new concepts","Back-formation"],a:2},
+    {q:"A sentence must have at minimum:",o:["A subject, verb, and object","A subject and a predicate","A verb and an adverb","A noun phrase and a preposition"],a:1},
+    {q:"A 'simple sentence' contains:",o:["Two independent clauses","One independent clause with one subject-predicate unit","One independent and one dependent clause","Two dependent clauses"],a:1},
+    {q:"A 'compound sentence' joins two or more independent clauses with:",o:["A subordinating conjunction","A coordinating conjunction or semicolon","A relative pronoun","A comma only"],a:1},
+    {q:"A 'complex sentence' contains:",o:["Two independent clauses","Only dependent clauses","One independent clause + one or more dependent clauses","Three or more subjects"],a:2},
+    {q:"A 'declarative sentence' ends with:",o:["A question mark","An exclamation mark","A full stop","A semicolon"],a:2},
+    {q:"An 'imperative sentence' is used to:",o:["Ask a question","Express strong emotion","Give a command or request","Make a statement"],a:2},
+    {q:"'Onset' in syllable structure refers to:",o:["The vowel at the core","The consonant(s) after the vowel","The consonant(s) before the vowel","The whole syllable"],a:2},
+    {q:"A 'relative clause' modifies:",o:["A verb","A noun","An adjective","An adverb"],a:1},
+    {q:"A 'noun clause' functions as:",o:["An adjective","An adverb","A noun","A preposition"],a:2},
+    {q:"Which of the following is a sentence fragment?",o:["She writes beautifully.","Running down the road.","The students passed the exam.","He is a doctor."],a:1},
+    {q:"Indefinite pronouns like 'everyone' take which form of the verb?",o:["Plural","Singular","Either form","No verb needed"],a:1},
+    {q:"'She has been studying for hours' is in which tense/aspect?",o:["Simple present","Present perfect","Present perfect continuous","Past continuous"],a:2},
+    {q:"Active voice is generally preferred because it is:",o:["More formal","Clearer and more direct","More complex","Used in all passive constructions"],a:1},
+    {q:"Passive voice formation uses:",o:["Subject + Verb + Object","Subject + BE + Past Participle + (by + agent)","Object + Verb + Subject","Auxiliary + Infinitive"],a:1},
+    {q:"A 'dangling modifier' error means:",o:["Two negative words in one clause","A modifier not clearly connected to what it modifies","An incomplete sentence","Two independent clauses joined without punctuation"],a:1},
+    {q:"'Double negative' error is illustrated by:",o:["Between you and I","Running down the road","I don't know nothing","She reads he writes"],a:2},
+    {q:"Which tense describes an action completed before another past action?",o:["Past simple","Past continuous","Past perfect","Future perfect"],a:2},
+    {q:"Collective nouns, when acting as one unit, take:",o:["Plural verbs","Singular verbs","Either verb form","No verb"],a:1},
+    {q:"'Run-on sentence' is when:",o:["A sentence has no subject","Two independent clauses are joined without punctuation or conjunction","A modifier is misplaced","A negative is doubled"],a:1},
+    {q:"Content words in a sentence are typically:",o:["Unstressed","Stressed","Silent","Reduced"],a:1},
+    {q:"'Skimming' as a reading strategy means:",o:["Searching for a specific keyword","Reading every word carefully","Reading rapidly to get the gist or main idea","Reading for pleasure"],a:2},
+    {q:"'Scanning' as a reading strategy is used to:",o:["Understand the author's argument","Find specific information quickly","Read a novel for enjoyment","Analyse text structure"],a:1},
+    {q:"The SQ3R method was developed by:",o:["Albert Mehrabian","Francis P. Robinson","John Locke","Aristotle"],a:1},
+    {q:"In SQ3R, what does 'Q' stand for?",o:["Quote","Quiz","Question","Quick-read"],a:2},
+    {q:"'Critical reading' involves:",o:["Reading as fast as possible","Accepting all information at face value","Evaluating the author's argument, evidence, bias, and purpose","Reading only fiction"],a:2},
+    {q:"'Making inferences' as a comprehension skill means:",o:["Finding stated facts","Drawing conclusions from implied information","Identifying the topic sentence","Summarising the text"],a:1},
+    {q:"People typically retain only what percentage of what they hear?",o:["10–20%","25–50%","60–75%","80–90%"],a:1},
+    {q:"The 'topic sentence' of a paragraph states:",o:["Supporting evidence","The conclusion","The main idea of the paragraph","Transition to the next paragraph"],a:2},
+    {q:"'Extensive reading' is characterized by:",o:["Slow, careful reading for detail","Searching for specific data","Reading large amounts at a comfortable pace for pleasure","Evaluating arguments"],a:2},
+    {q:"In SQ3R, the final 'R' (Review) involves:",o:["Reading the text for the first time","Turning headings into questions","Recalling answers aloud","Reviewing the whole text to consolidate understanding"],a:3},
+    {q:"The pre-writing stage involves:",o:["Drafting","Revising","Generating and organising ideas before writing","Proofreading"],a:2},
+    {q:"Which writing stage involves correcting grammar, spelling, and punctuation?",o:["Pre-writing","Drafting","Editing","Publishing"],a:2},
+    {q:"A well-written paragraph should contain how many central ideas?",o:["Two or three","As many as possible","Only one","Depends on the length"],a:2},
+    {q:"Which punctuation mark joins two closely related independent clauses?",o:["Comma","Colon","Semicolon","Full stop"],a:2},
+    {q:"'On the other hand' expresses:",o:["Addition","Cause/Effect","Example","Contrast"],a:3},
+    {q:"An apostrophe is used to show:",o:["A question","Possession or a contraction","A list","An exclamation"],a:1},
+    {q:"'Ad Hominem' fallacy involves:",o:["Drawing broad conclusions from few examples","Attacking the person, not the argument","Presenting only two options","Assuming causation from correlation"],a:1},
+    {q:"'Post Hoc' fallacy assumes:",o:["Two options when more exist","One event caused another simply because it followed it","The person is unreliable","All students will improve"],a:1},
+    {q:"A 'sound argument' is one that is:",o:["Valid only","Valid AND has true premises","Inductive only","Persuasive regardless of truth"],a:1},
+    {q:"'Straw Man' fallacy means:",o:["Using an authority's opinion","Misrepresenting an opponent's argument to attack it more easily","Circular reasoning","Assuming a slippery slope"],a:1},
+    {q:"Aristotle's three pillars of persuasive speech are:",o:["Ethos, Pathos, Logos","Hook, Body, Conclusion","Clarity, Evidence, Tone","Introduction, Argument, Summary"],a:0},
+    {q:"'Ethos' in public speaking refers to:",o:["Emotional appeal","Logical argument","Credibility of the speaker","Visual aids"],a:2},
+    {q:"Which type of speech is delivered without prior preparation?",o:["Manuscript speech","Informative speech","Impromptu speech","Demonstrative speech"],a:2},
+    {q:"The most important listening skill is described as:",o:["Note-taking","Asking questions","Paraphrasing","Empathy — genuinely trying to understand the speaker's perspective"],a:3},
+    {q:"'Plagiarism' is defined as:",o:["Citing too many sources","Inventing data","Presenting another person's work as your own","Writing in a foreign language"],a:2},
+    {q:"Which digital tool is used for organising and citing academic sources?",o:["Microsoft Word","Canva","Zotero/Mendeley","Moodle"],a:2},
+    {q:"'Active Recall' as a revision strategy means:",o:["Re-reading notes repeatedly","Listening to recorded lectures","Testing yourself on concepts without looking at notes","Highlighting key passages"],a:2},
+    {q:"'Expository writing' is primarily used to:",o:["Tell a story","Persuade the reader","Explain, inform, or describe objectively","Reflect on personal experience"],a:2},
+    {q:"Which mode of writing uses plot, characters, setting, conflict, and resolution?",o:["Expository","Descriptive","Persuasive","Narrative"],a:3},
+    {q:"The format 'TO: / FROM: / DATE: / SUBJECT:' is specific to which document type?",o:["Business letter","The Memorandum (Memo)","The Report","The CV"],a:1},
+    {q:"In a business letter to an unknown recipient, the correct closing is:",o:["Yours sincerely","Yours faithfully","Best regards","Kind regards"],a:1},
+    {q:"Which characteristic of technical writing means 'every sentence has one possible interpretation'?",o:["Conciseness","Accuracy","Clarity","Objectivity"],a:2},
+  ]}
+};
+
+let currentCourse=null,questions=[],currentIndex=0,score=0,answered=false;
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startQuiz(courseId){
+  currentCourse=courseId;
+  const c=COURSES[courseId];
+  questions=shuffle(c.questions).slice(0,100);
+  currentIndex=0;score=0;answered=false;
+  const cc=courseId;
+  document.getElementById('qh-code').textContent=c.code;
+  document.getElementById('qh-code').style.color=cc==='gst112'?'var(--gst112-a)':cc==='edu101'?'var(--edu101-a)':'var(--gst111-a)';
+  document.getElementById('qh-name').textContent=c.title;
+  document.getElementById('prog-fill').className=`prog-fill prog-${cc}`;
+  document.getElementById('landing').style.display='none';
+  document.getElementById('results-screen').style.display='none';
+  document.getElementById('quiz-screen').style.display='block';
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered=false;
+  const q=questions[currentIndex];
+  const total=questions.length;
+  const pct=Math.round((currentIndex/total)*100);
+  const cc=currentCourse;
+  document.getElementById('prog-text').textContent=`Q ${currentIndex+1} / ${total}`;
+  document.getElementById('prog-pct').textContent=`${pct}%`;
+  document.getElementById('prog-fill').style.width=`${pct}%`;
+  const badge=document.getElementById('q-badge');
+  badge.textContent=`Question ${currentIndex+1} of ${total}`;
+  badge.className=`q-badge badge-${cc}`;
+  document.getElementById('question-text').textContent=q.q;
+  document.getElementById('live-score').textContent=score;
+  document.getElementById('live-total').textContent=currentIndex;
+  const grid=document.getElementById('options-grid');
+  grid.innerHTML='';
+  const L=['A','B','C','D'];
+  q.o.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<span class="opt-letter">${L[i]}</span><span>${opt}</span>`;
+    btn.onclick=()=>selectAnswer(i,q.a);
+    grid.appendChild(btn);
+  });
+  const fb=document.getElementById('feedback-box');
+  fb.className='feedback-box';
+  const nb=document.getElementById('next-btn');
+  nb.className=`btn-${cc}`;
+  nb.textContent=currentIndex===questions.length-1?'See Results →':'Next →';
+}
+
+function selectAnswer(selected,correct){
+  if(answered)return;
+  answered=true;
+  const btns=document.querySelectorAll('.option-btn');
+  btns.forEach(b=>b.disabled=true);
+  const fb=document.getElementById('feedback-box');
+  if(selected===correct){
+    score++;
+    btns[selected].classList.add('correct');
+    fb.className='feedback-box correct-fb show';
+    document.getElementById('fb-icon').textContent='✓';
+    document.getElementById('fb-text').innerHTML='<strong>Correct!</strong> Great answer.';
+  }else{
+    btns[selected].classList.add('wrong');
+    btns[correct].classList.add('revealed');
+    fb.className='feedback-box wrong-fb show';
+    document.getElementById('fb-icon').textContent='✗';
+    document.getElementById('fb-text').innerHTML=`<strong>Incorrect.</strong> The correct answer was <strong>${['A','B','C','D'][correct]}. ${questions[currentIndex].o[correct]}</strong>`;
+  }
+  document.getElementById('live-score').textContent=score;
+  document.getElementById('live-total').textContent=currentIndex+1;
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQuestion(){
+  currentIndex++;
+  if(currentIndex>=questions.length)showResults();
+  else{renderQuestion();window.scrollTo({top:0,behavior:'smooth'});}
+}
+
+function showResults(){
+  document.getElementById('quiz-screen').style.display='none';
+  const rs=document.getElementById('results-screen');
+  rs.style.display='flex';
+  const pct=Math.round((score/questions.length)*100);
+  const cc=currentCourse;
+  let emoji,label;
+  if(pct>=80){emoji='🏆';label='Excellent Work';}
+  else if(pct>=60){emoji='🔥';label='Good Performance';}
+  else if(pct>=40){emoji='📚';label='Keep Studying';}
+  else{emoji='💪';label='More Practice Needed';}
+  document.getElementById('res-emoji').textContent=emoji;
+  document.getElementById('res-pct').textContent=`${pct}%`;
+  document.getElementById('res-pct').className=`res-pct pct-${cc}`;
+  document.getElementById('res-label').textContent=label;
+  document.getElementById('stat-correct').textContent=score;
+  document.getElementById('stat-wrong').textContent=questions.length-score;
+  document.getElementById('stat-total').textContent=questions.length;
+  const gradMap={gst112:'linear-gradient(90deg,var(--gst112-a),var(--gst112-b))',edu101:'linear-gradient(90deg,var(--edu101-a),var(--edu101-b))',gst111:'linear-gradient(90deg,var(--gst111-a),var(--gst111-b))'};
+  document.getElementById('res-bar').style.background=gradMap[cc];
+  const rb=document.getElementById('retry-btn');
+  rb.style.background=gradMap[cc];rb.style.color='#000';
+  const ring=document.getElementById('ring-fill');
+  ring.className=`ring-fill ring-${cc}`;
+  const C=339.3;
+  ring.style.strokeDashoffset=C;
+  setTimeout(()=>{ring.style.strokeDashoffset=C-(C*pct/100);},150);
+}
+
+function retryQuiz(){startQuiz(currentCourse);}
+function goHome(){
+  document.getElementById('quiz-screen').style.display='none';
+  document.getElementById('results-screen').style.display='none';
+  document.getElementById('landing').style.display='flex';
+}
+</script>
+</body>
+</html>
